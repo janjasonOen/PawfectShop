@@ -1,0 +1,114 @@
+/* ===== BASE ===== */
+body {
+    font-family: 'Inter', 'Segoe UI', sans-serif;
+    background-color: #F8FAFC;
+    color: #0F172A;
+    line-height: 1.6;
+}
+
+a {
+    text-decoration: none;
+}
+
+/* ===== NAVBAR ===== */
+.navbar.navbar-light {
+    background-color: #FFFFFF;
+    border-bottom: 1px solid #E5E7EB;
+}
+
+.navbar.navbar-light .navbar-brand {
+    color: #2563EB !important;
+    font-weight: 700;
+}
+
+.navbar.navbar-light .nav-link {
+    color: #334155 !important;
+    font-weight: 500;
+    margin-left: 10px;
+}
+
+.navbar.navbar-light .nav-link:hover {
+    color: #2563EB !important;
+}
+
+.btn-primary {
+    background-color: #2563EB;
+    border: none;
+}
+
+.btn-primary:hover {
+    background-color: #1D4ED8;
+}
+
+.btn-accent {
+    background-color: #22C55E;
+    color: #fff;
+    border: none;
+}
+
+.btn-accent:hover {
+    background-color: #16A34A;
+}
+
+/* ===== HERO ===== */
+.hero {
+    background-color: #FFFFFF;
+    border: 1px solid #E5E7EB;
+    border-radius: 16px;
+    padding: 80px 30px;
+}
+
+.hero h1 {
+    font-weight: 700;
+}
+
+.hero p {
+    color: #64748B;
+}
+
+/* ===== SECTION ===== */
+.section-title {
+    font-weight: 600;
+    margin-bottom: 20px;
+}
+
+/* ===== CARD ===== */
+.card {
+    border: 1px solid #E5E7EB;
+    border-radius: 14px;
+}
+
+.card-title {
+    font-weight: 600;
+}
+
+.card-text {
+    color: #64748B;
+}
+
+/* ===== CATALOG ===== */
+.card img {
+    border-top-left-radius: 14px;
+    border-top-right-radius: 14px;
+    object-fit: cover;
+    height: 180px;
+}
+
+/* ===== FOOTER ===== */
+footer {
+    background-color: #FFFFFF;
+    border-top: 1px solid #E5E7EB;
+}
+
+footer h6 {
+    font-weight: 600;
+}
+
+footer p,
+footer a {
+    color: #64748B;
+}
+
+footer a:hover {
+    color: #2563EB;
+}

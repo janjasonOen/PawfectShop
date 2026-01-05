@@ -8,11 +8,17 @@ function nav_active($file) {
     global $page;
     return $page === $file ? 'active' : '';
 }
+
+// Build app base path (e.g. /petshop). Ensures links work from /customer/* and /admin/* pages.
+$basePath = dirname($_SERVER['SCRIPT_NAME'] ?? '/');
+$basePath = rtrim($basePath, '/');
+$basePath = preg_replace('#/(customer|admin)$#', '', $basePath);
+$basePath = rtrim((string)$basePath, '/');
 ?>
 
 <nav class="navbar navbar-expand-lg navbar-dark bg-dark shadow-sm">
     <div class="container">
-        <a class="navbar-brand fw-bold" href="index.php">🐾 PawfectShop</a>
+        <a class="navbar-brand fw-bold" href="<?= htmlspecialchars($basePath) ?>/index.php">🐾 PawfectShop</a>
 
         <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#mainNavbar"
                 aria-controls="mainNavbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -23,20 +29,20 @@ function nav_active($file) {
             <!-- MAIN LINKS -->
             <ul class="navbar-nav me-auto ms-lg-4 mb-2 mb-lg-0 gap-lg-3">
                 <li class="nav-item">
-                    <a class="nav-link <?= nav_active('index.php') ?>" href="index.php">Home</a>
+                    <a class="nav-link <?= nav_active('index.php') ?>" href="<?= htmlspecialchars($basePath) ?>/index.php">Home</a>
                 </li>
                 <li class="nav-item">
-                    <a class="nav-link <?= nav_active('catalog.php') ?>" href="catalog.php?type=product">Products</a>
+                    <a class="nav-link <?= nav_active('catalog.php') ?>" href="<?= htmlspecialchars($basePath) ?>/catalog.php?type=product">Products</a>
                 </li>
                 <li class="nav-item">
-                    <a class="nav-link <?= nav_active('catalog.php') ?>" href="catalog.php?type=service">Services</a>
+                    <a class="nav-link <?= nav_active('catalog.php') ?>" href="<?= htmlspecialchars($basePath) ?>/catalog.php?type=service">Services</a>
                 </li>
             </ul>
 
             <!-- RIGHT ICONS -->
             <ul class="navbar-nav ms-auto flex-row align-items-center gap-3">
                 <li class="nav-item">
-                    <a class="nav-link" href="cart.php" aria-label="Cart" title="Cart">🛒</a>
+                    <a class="nav-link" href="<?= htmlspecialchars($basePath) ?>/cart.php" aria-label="Cart" title="Cart">🛒</a>
                 </li>
 
                 <?php if (!isset($_SESSION['user']) || $_SESSION['user']['role'] !== 'customer'): ?>
@@ -61,11 +67,12 @@ function nav_active($file) {
                                 </span>
                             </li>
                             <li><hr class="dropdown-divider"></li>
-                            <li><a class="dropdown-item" href="customer/profile.php">Profil</a></li>
-                            <li><a class="dropdown-item" href="customer/orders.php">Pesanan Saya</a></li>
-                            <li><a class="dropdown-item" href="customer/addresses.php">Alamat</a></li>
+                            <li><a class="dropdown-item" href="<?= htmlspecialchars($basePath) ?>/customer/profile.php">Profil</a></li>
+                            <li><a class="dropdown-item" href="<?= htmlspecialchars($basePath) ?>/customer/orders.php">Pesanan Saya</a></li>
+                            <li><a class="dropdown-item" href="<?= htmlspecialchars($basePath) ?>/customer/bookings.php">Booking Saya</a></li>
+                            <li><a class="dropdown-item" href="<?= htmlspecialchars($basePath) ?>/customer/addresses.php">Alamat</a></li>
                             <li><hr class="dropdown-divider"></li>
-                            <li><a class="dropdown-item text-danger" href="auth/logout.php">Logout</a></li>
+                            <li><a class="dropdown-item text-danger" href="<?= htmlspecialchars($basePath) ?>/auth/logout.php">Logout</a></li>
                         </ul>
                     </li>
                 <?php endif; ?>
@@ -233,7 +240,6 @@ function resetAuthUi() {
 resetAuthUi();
 
 emailInput.addEventListener('input', () => {
-    // As soon as user types, allow clicking "Lanjut" to run the email check.
     resetAuthUi();
 });
 
@@ -245,7 +251,7 @@ async function checkEmailAndUpdateUi() {
     }
 
     try {
-        const res = await fetch('auth/checkEmail.php', {
+        const res = await fetch('<?= htmlspecialchars($basePath) ?>/auth/checkEmail.php', {
             method: 'POST',
             headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
             body: 'email=' + encodeURIComponent(email)
@@ -293,7 +299,7 @@ document.getElementById('authForm').addEventListener('submit', async function(e)
     }
 
     try {
-        const res = await fetch('auth/customerAuth.php', {
+        const res = await fetch('<?= htmlspecialchars($basePath) ?>/auth/customerAuth.php', {
             method: 'POST',
             headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
             body: new URLSearchParams({

@@ -30,6 +30,9 @@ try {
             $_SESSION['user'] = [
                 'id' => $user['id'],
                 'name' => $user['name'],
+                'email' => $user['email'],
+                'phone' => $user['phone'] ?? null,
+                'address' => $user['address'] ?? null,
                 'role' => 'customer'
             ];
             echo json_encode(['ok' => true, 'mode' => 'login']);
@@ -67,9 +70,14 @@ try {
     );
     $stmt->execute([$name, $email, $hash]);
 
+    $newId = (int)$conn->lastInsertId();
+
     $_SESSION['user'] = [
-        'id' => $conn->lastInsertId(),
+        'id' => $newId,
         'name' => $name,
+        'email' => $email,
+        'phone' => null,
+        'address' => null,
         'role' => 'customer'
     ];
 

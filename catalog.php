@@ -225,14 +225,18 @@ function excerpt_text($text, $limit = 90) {
                                 </div>
 
                                 <div class="d-grid gap-2">
-                                    <form method="POST" action="cart_action.php" class="m-0">
-                                        <input type="hidden" name="action" value="add">
-                                        <input type="hidden" name="item_id" value="<?= (int)$item['id'] ?>">
-                                        <input type="hidden" name="qty" value="1">
-                                        <button type="submit" class="btn btn-primary btn-sm" <?= $outOfStock ? 'disabled' : '' ?>>
-                                            <?= $isProduct ? 'Add to Cart' : 'Add Service' ?>
-                                        </button>
-                                    </form>
+                                    <?php if ($isProduct): ?>
+                                        <form method="POST" action="cart_action.php" class="m-0">
+                                            <input type="hidden" name="action" value="add">
+                                            <input type="hidden" name="item_id" value="<?= (int)$item['id'] ?>">
+                                            <input type="hidden" name="qty" value="1">
+                                            <button type="submit" class="btn btn-primary btn-sm" <?= $outOfStock ? 'disabled' : '' ?>>
+                                                Add to Cart
+                                            </button>
+                                        </form>
+                                    <?php else: ?>
+                                        <a class="btn btn-primary btn-sm" href="item.php?id=<?= (int)$item['id'] ?>">Choose Schedule</a>
+                                    <?php endif; ?>
 
                                     <?php if (!$isProduct): ?>
                                         <a class="btn btn-outline-secondary btn-sm" href="contact.php">Consult / Booking</a>

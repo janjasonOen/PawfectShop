@@ -10,7 +10,23 @@ if (!is_array($cart)) {
     $cart = [];
 }
 
-$itemIds = array_keys($cart);
+$normalizedCart = [];
+foreach ($cart as $id => $entry) {
+    $itemId = (int)$id;
+    if ($itemId <= 0) continue;
+    if (is_array($entry)) {
+        $qty = (int)($entry['qty'] ?? 1);
+        if ($qty <= 0) $qty = 1;
+        $slotId = (int)($entry['slot_id'] ?? 0);
+        $normalizedCart[$itemId] = ['qty' => $qty, 'slot_id' => $slotId];
+    } else {
+        $qty = (int)$entry;
+        if ($qty <= 0) $qty = 1;
+        $normalizedCart[$itemId] = ['qty' => $qty, 'slot_id' => 0];
+    }
+}
+
+$itemIds = array_keys($normalizedCart);
 $itemsById = [];
 
 if (count($itemIds) > 0) {
@@ -34,6 +50,24 @@ function rupiah($n): string {
     return 'Rp ' . number_format((float)$n, 0, ',', '.');
 }
 
+$slotIds = [];
+foreach ($normalizedCart as $entry) {
+    $sid = (int)($entry['slot_id'] ?? 0);
+    if ($sid > 0) {
+        $slotIds[$sid] = true;
+    }
+}
+
+$slotsById = [];
+if (count($slotIds) > 0) {
+    $ph = implode(',', array_fill(0, count($slotIds), '?'));
+    $stmtS = $conn->prepare('SELECT id, starts_at FROM service_slots WHERE id IN (' . $ph . ')');
+    $stmtS->execute(array_keys($slotIds));
+    foreach ($stmtS->fetchAll(PDO::FETCH_ASSOC) as $row) {
+        $slotsById[(int)$row['id']] = $row;
+    }
+}
+
 $total = 0;
 ?>
 <!DOCTYPE html>
@@ -49,7 +83,7 @@ $total = 0;
 <div class="container mt-4">
     <h3 class="section-title">Shopping Cart</h3>
 
-    <?php if (count($cart) === 0): ?>
+    <?php if (count($normalizedCart) === 0): ?>
         <div class="card shadow-sm">
             <div class="card-body p-4">
                 <div class="d-flex flex-column align-items-center text-center gap-2">
@@ -70,21 +104,24 @@ $total = 0;
                         <div class="card-body d-flex justify-content-between align-items-center">
                             <div>
                                 <div class="fw-semibold">Items</div>
-                                <div class="text-muted small"><?= count($cart) ?> item di keranjang</div>
+                                <div class="text-muted small"><?= count($normalizedCart) ?> item di keranjang</div>
                             </div>
                             <a class="btn btn-outline-danger btn-sm" href="cart_action.php?action=clear">Clear</a>
                         </div>
 
                         <div class="card-body pt-0">
-                            <?php foreach ($cart as $id => $qty): ?>
+                            <?php foreach ($normalizedCart as $id => $entry): ?>
                                 <?php
                                     $id = (int)$id;
-                                    $qty = (int)$qty;
+                                    $qty = (int)($entry['qty'] ?? 1);
+                                    $slotId = (int)($entry['slot_id'] ?? 0);
                                     $item = $itemsById[$id] ?? null;
                                     if (!$item) continue;
                                     $price = (float)$item['price'];
                                     $subtotal = $price * $qty;
                                     $total += $subtotal;
+                                    $isService = (($item['type'] ?? '') === 'service');
+                                    $slot = $slotId > 0 ? ($slotsById[$slotId] ?? null) : null;
                                 ?>
 
                                 <div class="d-flex flex-column flex-md-row align-items-md-center justify-content-between gap-3 py-3 border-top">
@@ -108,14 +145,28 @@ $total = 0;
                                                 <?php if (!empty($item['type'])): ?>
                                                     <span class="badge text-bg-light"><?= htmlspecialchars(ucfirst($item['type'])) ?></span>
                                                 <?php endif; ?>
+                                                <?php if ($isService): ?>
+                                                    <span class="badge text-bg-light">
+                                                        Schedule: <?= htmlspecialchars((string)($slot['starts_at'] ?? 'Belum dipilih')) ?>
+                                                    </span>
+                                                <?php endif; ?>
                                             </div>
+                                            <?php if ($isService): ?>
+                                                <div class="small text-muted mt-1">
+                                                    Ubah jadwal di <a href="item.php?id=<?= (int)$id ?>">halaman detail</a>.
+                                                </div>
+                                            <?php endif; ?>
                                         </div>
                                     </div>
 
                                     <div class="d-flex align-items-center justify-content-between gap-3">
                                         <div style="width:110px;">
                                             <label class="form-label small text-muted mb-1">Qty</label>
-                                            <input type="number" class="form-control" min="0" name="qty[<?= $id ?>]" value="<?= $qty ?>">
+                                            <?php if ($isService): ?>
+                                                <input type="number" class="form-control" min="1" max="1" name="qty[<?= $id ?>]" value="1" readonly>
+                                            <?php else: ?>
+                                                <input type="number" class="form-control" min="0" name="qty[<?= $id ?>]" value="<?= $qty ?>">
+                                            <?php endif; ?>
                                         </div>
 
                                         <div class="text-end" style="min-width:140px;">
@@ -151,10 +202,8 @@ $total = 0;
                             <hr>
 
                             <div class="d-grid gap-2">
-                                <a class="btn btn-accent" href="contact.php">Checkout (Next)</a>
-                                <small class="text-muted">
-                                    Checkout belum dihubungkan ke pembayaran; ini placeholder.
-                                </small>
+                                <a class="btn btn-accent" href="checkout.php">Checkout</a>
+                                <small class="text-muted">Pembayaran belum terhubung payment gateway.</small>
                             </div>
                         </div>
                     </div>

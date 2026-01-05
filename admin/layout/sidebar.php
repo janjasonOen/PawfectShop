@@ -2,6 +2,9 @@
 $page = basename($_SERVER['PHP_SELF']);
 function active($file) {
     global $page;
+    if (is_array($file)) {
+        return in_array($page, $file, true) ? 'bg-warning text-dark fw-bold' : 'text-white';
+    }
     return $page === $file ? 'bg-warning text-dark fw-bold' : 'text-white';
 }
 ?>
@@ -29,8 +32,26 @@ function active($file) {
         </li>
 
         <li class="nav-item">
+            <a href="schedules.php" class="nav-link rounded <?= active('schedules.php') ?>">
+                Jadwal Service
+            </a>
+        </li>
+
+        <li class="nav-item">
             <a href="users.php" class="nav-link rounded <?= active('users.php') ?>">
                 Manajemen User
+            </a>
+        </li>
+
+        <li class="nav-item">
+            <a href="orders.php" class="nav-link rounded <?= active(['orders.php', 'order_detail.php']) ?>">
+                Orders
+            </a>
+        </li>
+
+        <li class="nav-item">
+            <a href="bookings.php" class="nav-link rounded <?= active(['bookings.php', 'booking_detail.php']) ?>">
+                Bookings
             </a>
         </li>
 

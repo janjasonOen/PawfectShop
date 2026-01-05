@@ -1,0 +1,2 @@
+-- Deprecated.
+-- Use petshop_db.sql for a fresh install (single canonical schema dump).
